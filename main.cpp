@@ -12,6 +12,7 @@
 #include <QMainWindow>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QStringList>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QStatusBar>
@@ -218,7 +219,13 @@ private:
         if (!connected_ || !receiveFn_) return;
         VciCanObj frames[256]{};
         const quint32 num = receiveFn_(4, index_, channelIndex_, frames, 256, 0);
-        if (num == 0 || num > 256) return;
+        if (num == 0) return;
+        if (num == 0xffffffffu) {
+            log_->appendPlainText(QStringLiteral("---- VCI_Receive 返回错误：0xFFFFFFFF，已断开 ----"));
+            disconnectDevice();
+            return;
+        }
+        if (num > 256) return;
         QStringList lines;
         lines.reserve(int(num));
         const QString time = QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss.zzz"));
